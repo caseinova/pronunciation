@@ -1,0 +1,13 @@
+{
+  "name": "soundcheck-practice",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "setup": "node server/setup-model.mjs"
+  },
+  "dependencies": {
+    "onnxruntime-node": "1.22.0",
+    "phonemizer": "1.2.1"
+  }
+}

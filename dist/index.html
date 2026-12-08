@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Read an English sentence aloud and see which sounds match the reference.">
+  <meta name="theme-color" content="#f5f7f2">
+  <title>Soundcheck | English pronunciation practice</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%2318322a'/%3E%3Cpath d='M11 17v6m6-12v18m6-23v28m6-17v6' stroke='%23bbef9f' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="wave-icon" viewBox="0 0 24 24"><path d="M3 10v4m6-8v12m6-15v18m6-11v4"/></symbol>
+    <symbol id="mic-icon" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="13" rx="3"/><path d="M6 11v1.5a6 6 0 0 0 12 0V11m-6 7.5v3m-3 0h6"/></symbol>
+    <symbol id="stop-icon" viewBox="0 0 24 24"><rect class="stop-shape" x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="sound-icon" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5zm4 4a4.2 4.2 0 0 1 0 6m3-9a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="file-icon" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4"/></symbol>
+    <symbol id="check-icon" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="info-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="refresh-icon" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5m9.5-4.5A7.5 7.5 0 0 0 6 8m0 8.5A7.5 7.5 0 0 0 18.5 16"/></symbol>
+    <symbol id="chevron-icon" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="./" aria-label="Soundcheck home"><span class="brand-icon"><svg><use href="#wave-icon"/></svg></span>Soundcheck<span class="brand-period">.</span></a>
+      <span class="topbar-label">ENGLISH PRONUNCIATION PRACTICE</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-content">
+        <h1 id="title">Practice English.<br><em>One sound at a time.</em></h1>
+        <p>Read a sentence out loud and see which sounds to practice.</p>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-grid"></div>
+        <div class="hero-wave" id="hero-wave"></div>
+      </div>
+    </section>
+
+    <div class="practice-grid">
+      <section class="panel sentence-panel" aria-labelledby="sentence-title">
+        <div class="panel-heading">
+          <h2 id="sentence-title"><label for="sentence">Practice sentence</label></h2>
+          <button type="button" class="example-button" id="example"><svg><use href="#refresh-icon"/></svg> Load example</button>
+        </div>
+        <div class="sentence-field">
+          <textarea id="sentence" spellcheck="false" maxlength="240" rows="3" placeholder="Type an English sentence…"></textarea>
+          <span class="character-count" id="character-count" aria-hidden="true"></span>
+        </div>
+        <div class="sentence-actions">
+          <button type="button" class="listen-button" id="listen"><svg><use href="#sound-icon"/></svg><span>Listen to reference</span></button>
+          <label class="accent-select">
+            <span class="sr-only">Reference accent</span>
+            <select id="accent"><option value="en-us">US English</option><option value="en-gb">UK English</option></select>
+            <svg aria-hidden="true"><use href="#chevron-icon"/></svg>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel record-panel" aria-labelledby="record-title">
+        <h2 id="record-title">Read it aloud</h2>
+        <div class="record-controls">
+          <div class="mic-wave" id="left-wave" aria-hidden="true"></div>
+          <button type="button" class="mic-button" id="record" aria-label="Start recording"><svg><use href="#mic-icon"/></svg></button>
+          <div class="mic-wave" id="right-wave" aria-hidden="true"></div>
+        </div>
+        <p class="record-status" id="record-status" role="status">Tap to record</p>
+        <button type="button" class="file-button" id="upload"><svg><use href="#file-icon"/></svg> Use an audio file</button>
+        <input type="file" id="audio-file" accept="audio/*,.webm,.wav,.mp3,.m4a,.ogg" hidden>
+        <p class="record-error" id="record-error" role="alert" hidden></p>
+      </section>
+    </div>
+
+    <section class="panel results-panel" aria-labelledby="results-title">
+      <div class="panel-heading results-heading">
+        <div class="results-title"><h2 id="results-title">Pronunciation feedback</h2><span class="example-label" id="example-label">Example result</span></div>
+        <div class="score" id="score"><strong id="score-value"></strong><span>phoneme match</span></div>
+      </div>
+      <div class="feedback-sentence" id="feedback-sentence" aria-live="polite" aria-atomic="true"></div>
+      <div class="feedback-note" id="feedback-note" hidden></div>
+      <div class="phonemes">
+        <div class="phoneme-row"><h3>Reference</h3><div class="phone-list" id="expected-phones"></div></div>
+        <div class="phoneme-row"><h3>Heard</h3><div class="phone-list" id="heard-phones"></div></div>
+      </div>
+    </section>
+
+    <footer class="footer"><svg aria-hidden="true"><use href="#info-icon"/></svg><span><span id="privacy-message">Audio is processed in your browser.</span> Accent and background noise can affect feedback.</span></footer>
+  </main>
+</body>
+</html>
