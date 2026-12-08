@@ -12,7 +12,9 @@ const contentTypes = new Map([
   ['.js', 'text/javascript; charset=utf-8'],
 ]);
 const port = Number(process.env.PORT || 4173);
-const hosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
+const renderUrl = process.env.RENDER_EXTERNAL_URL ? new URL(process.env.RENDER_EXTERNAL_URL) : null;
+const listenHost = renderUrl ? '0.0.0.0' : '127.0.0.1';
+const hosts = new Set(renderUrl ? [renderUrl.host] : [`127.0.0.1:${port}`, `localhost:${port}`]);
 const audioBodyLimit = Math.ceil(maxAudioDuration * sampleRate) * Float32Array.BYTES_PER_ELEMENT;
 let recognizing = false;
 
@@ -106,9 +108,10 @@ async function servePage(path, response) {
 
 async function handleRequest(request, response) {
   const { host, origin } = request.headers;
-  if (!hosts.has(host) || (origin && origin !== `http://${host}`)) {
+  const expectedOrigin = renderUrl?.origin ?? `http://${host}`;
+  if (!hosts.has(host) || (origin && origin !== expectedOrigin)) {
     request.resume();
-    json(response, 403, { error: 'Open Soundcheck using its local address.' });
+    json(response, 403, { error: 'Open Soundcheck using its configured address.' });
     return;
   }
   const path = (request.url ?? '').split('?')[0];
@@ -125,7 +128,7 @@ async function handleRequest(request, response) {
         return;
       }
       console.error(error);
-      json(response, 500, { error: 'The local speech engine failed. Check the server window for details.' });
+      json(response, 500, { error: 'The speech engine failed. Try again in a moment.' });
     }
   } else {
     request.resume();
@@ -147,4 +150,8 @@ server.on('error', (error) => {
     : error.message);
   process.exitCode = 1;
 });
-server.listen(port, '127.0.0.1', () => console.log(`Soundcheck is ready at http://127.0.0.1:${port}`));
+server.listen(port, listenHost, () => {
+  console.log(renderUrl
+    ? `Soundcheck is listening on ${listenHost}:${port}`
+    : `Soundcheck is ready at http://${listenHost}:${port}`);
+});

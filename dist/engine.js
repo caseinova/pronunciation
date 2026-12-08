@@ -4,7 +4,7 @@ const phonemizerUrl = 'https://cdn.jsdelivr.net/npm/phonemizer@1.2.1/dist/phonem
 let phonemizerImport;
 let acousticWorker;
 
-export const usesLocalServer = false;
+export const audioProcessing = 'browser';
 
 export async function referenceFromText(sentence, accent) {
   let phonemize;

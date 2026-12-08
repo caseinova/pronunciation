@@ -1,6 +1,6 @@
 import { compare } from './alignment.js';
 import { decodeAudio, secondsLimit } from './audio.js';
-import { recognizeAudio, referenceFromText, usesLocalServer } from './engine.js';
+import { audioProcessing, recognizeAudio, referenceFromText } from './engine.js';
 import { getWords, makeReference } from './speech.js';
 
 const find = (id) => document.getElementById(id);
@@ -165,7 +165,9 @@ function prepareReference() {
   }).catch((error) => {
     if (version === revision) {
       referenceRequest = undefined;
-      const message = usesLocalServer ? error.message : 'The reference could not be prepared. Check your connection and try again.';
+      const message = audioProcessing === 'browser'
+        ? 'The reference could not be prepared. Check your connection and try again.'
+        : error.message;
       renderFeedback(null, null, false, message);
     }
     throw error;
@@ -303,7 +305,7 @@ function playReference() {
   utterance.lang = accent.value;
   utterance.rate = .87;
   const voice = synthesis.getVoices().find((candidate) => candidate.localService && candidate.lang.toLowerCase() === accent.value);
-  if (usesLocalServer && !voice) {
+  if (audioProcessing === 'local' && !voice) {
     showError('Install an offline voice for the selected English accent to play the reference.');
     return;
   }
@@ -329,5 +331,10 @@ audioFile.addEventListener('change', () => {
     void analyze(file);
   }
 });
-if (usesLocalServer) find('privacy-message').textContent = 'Audio is processed on this computer.';
+const privacyMessages = {
+  browser: 'Audio is processed in your browser.',
+  local: 'Audio is processed on this computer.',
+  hosted: 'Audio is sent to the server for analysis.',
+};
+find('privacy-message').textContent = privacyMessages[audioProcessing];
 loadExample();

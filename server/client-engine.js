@@ -1,4 +1,5 @@
-export const usesLocalServer = true;
+const localHost = ['127.0.0.1', 'localhost'].includes(globalThis.location?.hostname);
+export const audioProcessing = localHost ? 'local' : 'hosted';
 
 async function post(path, type, body) {
   let response;
@@ -11,8 +12,8 @@ async function post(path, type, body) {
     });
   } catch (error) {
     throw new Error(error.name === 'TimeoutError'
-      ? 'The local server took too long. Try a shorter recording.'
-      : 'Could not reach the local Soundcheck server. Make sure it is running.');
+      ? 'The speech server took too long. Try again.'
+      : 'Could not reach the Soundcheck server. Try again in a moment.');
   }
   const result = await response.json();
   if (!response.ok) throw new Error(result.error);
@@ -24,7 +25,7 @@ export function referenceFromText(sentence, accent) {
 }
 
 export async function recognizeAudio(samples, onProgress) {
-  onProgress('Analyzing on this computer…');
+  onProgress(localHost ? 'Analyzing on this computer…' : 'Analyzing on the server…');
   const result = await post('./api/recognize', 'application/octet-stream', samples);
   return result.phones;
 }
